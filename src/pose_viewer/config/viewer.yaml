@@ -1,0 +1,20 @@
+pose_viewer:
+  ros__parameters:
+    # Input
+    pose_topic: "/vehicle_pose"
+
+    # Window
+    background_color: "white"
+    x_axis_scale: 10.0        # visible x range is [-scale, +scale] meters
+    y_axis_scale: 10.0        # visible y range is [-scale, +scale] meters
+    refresh_rate_hz: 30.0
+
+    # Vehicle marker
+    point_radius: 0.1         # meters
+    point_color: "red"
+    heading_length: 0.6       # length of the heading arrow, meters
+
+    # Trail (the path the vehicle has driven)
+    trail_color: "royalblue"
+    trail_line_width: 1.5
+    trail_max_points: 20000
