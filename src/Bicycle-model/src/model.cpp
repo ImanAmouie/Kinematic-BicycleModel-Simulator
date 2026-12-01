@@ -12,7 +12,7 @@ using namespace std::chrono_literals;
 class Model:public rclcpp::Node{
     public:
         Model():Node("model_node"){
-            this->declare_parameter("QSelector", 2);
+            this->declare_parameter("Selector", 1);
             srand(time(nullptr));
 
             radius_ = minimum_radius_ + (maximum_radius_ - minimum_radius_)* static_cast<float>(rand()) / RAND_MAX;
@@ -34,7 +34,7 @@ class Model:public rclcpp::Node{
             RCLCPP_INFO(this->get_logger(),"Radius: %f , X: %f , Y: %f",radius_ , x_setpoint_ , y_setpoint_);
         }
         void PositionPublisher(){
-            int q_selector = this->get_parameter("QSelector").as_int();
+            int q_selector = this->get_parameter("Selector").as_int();
             switch(q_selector){
                 case 1:{
                     RadiusRotation();
@@ -88,11 +88,29 @@ class Model:public rclcpp::Node{
         }
         //Q3   
         void SinusoidalPath(){
-
+            if(position_.x > 10.0f) dir_ = -1.0f;
+            else if(position_.x < -10.0f) dir_ = 1.0f;
+            const float w = 2.0f*M_PI/wavelength_;
+            const float tx = position_.x + dir_*Ld_max;
+            const float ty = amplitude_*sin(w*tx);
+            const float dx = tx - position_.x;
+            const float dy = ty - position_.y;
+            float Ld = sqrt(dx*dx + dy*dy);
+            float alpha = atan2(dy, dx) - position_.theta;
+            alpha = atan2(sin(alpha), cos(alpha));
+            if(std::fabs(alpha) > M_PI/2.0f ) velocity = -max_velocity;
+            else velocity = max_velocity;
+            Ld = std::min(Ld, Ld_max);
+            const float k = 2*sin(alpha)/Ld;
+            delta = atan(wheelbase*k);
+            delta = std::clamp(delta,-max_steering_angle,max_steering_angle);
+            KinematicBicycleModel();
         }
         const float wheelbase {0.25f}, dt{0.02f};
         const float max_steering_angle{1.0472f}, max_velocity {8.0};
         const float Ld_max{3.0f};
+        const float amplitude_{3.0f}, wavelength_{10.0f};
+        float dir_{1.0f};
         float velocity{0.0f} , delta{0.0f};
         float x_setpoint_{0.0f} , y_setpoint_ {0.0f};
         float radius_{0.0f} , minimum_radius_{0.14433f} , /*maximum_radius_{24.99f}*/ maximum_radius_{5.0f};
