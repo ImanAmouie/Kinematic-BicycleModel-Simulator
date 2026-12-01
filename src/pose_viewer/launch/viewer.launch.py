@@ -20,8 +20,8 @@ def generate_launch_description():
             parameters=[config],
         ),
         Node(
-            package="Bicycle-model",
-            executable="model",
+            package="bicycle_model",
+            executable="model_node",
             name="model_node",
             output="screen",
             parameters=[{'Selector': 1}]
