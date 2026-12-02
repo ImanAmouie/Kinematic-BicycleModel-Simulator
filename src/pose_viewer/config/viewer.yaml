@@ -5,8 +5,8 @@ pose_viewer:
 
     # Window
     background_color: "white"
-    x_axis_scale: 10.0        # visible x range is [-scale, +scale] meters
-    y_axis_scale: 10.0        # visible y range is [-scale, +scale] meters
+    x_axis_scale: 50.0        # visible x range is [-scale, +scale] meters
+    y_axis_scale: 50.0        # visible y range is [-scale, +scale] meters
     refresh_rate_hz: 30.0
 
     # Vehicle marker
